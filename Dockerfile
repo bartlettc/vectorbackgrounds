@@ -14,6 +14,7 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src/ src/
 COPY database/ database/
+ARG CARGO_BUILD_JOBS=1
 RUN cargo build --release --locked
 
 FROM debian:bookworm-slim
