@@ -9,9 +9,12 @@
 /public/build
 /public/hot
 
+# wallpaper directory, not handled by git
+/public/wallpaper
 # Vite SSR bundle
 /bootstrap/ssr
 
 # Local environment
 .env
 /.cargo/config.local.toml
+
