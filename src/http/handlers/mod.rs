@@ -1,1 +1,3 @@
-pub mod welcome;
+mod wallpaper_files;
+pub mod wallpaper_previews;
+pub mod wallpapers;

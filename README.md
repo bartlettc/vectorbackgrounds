@@ -17,6 +17,31 @@ Laravel for Rust is a full-stack web framework built for ambitious applications.
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Importing wallpaper metadata
+
+Run these commands from the project root. The importer reads `public/wallpaper/json` by default and writes to the app's configured database.
+
+```sh
+cargo run -- wallpapers:import --dry-run
+cargo run -- migrate
+cargo run -- wallpapers:import
+```
+
+Pass a folder path after `wallpapers:import` to use a different batch. Each JSON file supplies the image filename, category, palette, and description. The importer adds or updates rows by `image_file` and keeps rows whose files are absent from the batch.
+
+New rows default to `active = true` and get a `created_at` timestamp when first imported. Existing rows get the migration timestamp when those columns are added. Reimports preserve both values.
+
+For an initial production load, apply the migrations on the server and restore a data-only dump into its empty `wallpapers` table. Replace `LOCAL_DB` and `LIVE_DB` with the database names, and supply MySQL connection options as needed.
+
+```sh
+mysqldump --no-create-info --complete-insert --skip-triggers --skip-add-locks --skip-disable-keys --single-transaction --set-gtid-purged=OFF --no-tablespaces --result-file=wallpapers.sql LOCAL_DB wallpapers
+mysql LIVE_DB -e "source wallpapers.sql"
+```
+
+For later batches, run the deployed app's `wallpapers:import` command with the folder path to apply the same filename-based updates.
+
+The public gallery shuffles wallpapers on a fresh visit and keeps that order when paging through the results. Imports preserve the `wallpapers.featured` and `wallpapers.featured_priority` fields for future use.
+
 ## Learning Laravel
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).

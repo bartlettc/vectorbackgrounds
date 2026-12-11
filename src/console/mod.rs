@@ -1,3 +1,4 @@
+mod import_wallpapers;
 mod inspire;
 
 use laravel::schedule::{self, Schedule};
