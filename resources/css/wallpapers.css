@@ -1,11 +1,13 @@
-.wallpaper-site {
+.site-layout {
     --wall-bg: #101014;
     --wall-surface: #19191f;
     --wall-border: #2c2b34;
     --wall-text: #f7f6fa;
     --wall-muted: #aaa8b6;
     --wall-accent: #baa7ff;
+    display: flex;
     min-height: 100vh;
+    flex-direction: column;
     background: var(--wall-bg);
     color: var(--wall-text);
     color-scheme: dark;
@@ -13,7 +15,7 @@
     font-synthesis: none;
 }
 
-.wallpaper-site :is(a, button, select, input):focus-visible {
+.site-layout :is(a, button, select, input):focus-visible {
     outline: 2px solid var(--wall-accent);
     outline-offset: 4px;
 }
@@ -37,6 +39,183 @@
 .site-container {
     width: min(1320px, calc(100% - 96px));
     margin-inline: auto;
+}
+
+.site-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--wall-border);
+    background: #121217;
+}
+
+.site-footer-inner,
+.site-footer nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
+
+.site-footer-inner {
+    justify-content: space-between;
+    padding-block: 10px;
+}
+
+.site-footer nav a,
+.cookie-settings {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--wall-muted);
+    font-size: 14px;
+}
+
+.site-footer nav a:hover,
+.cookie-settings:hover {
+    color: var(--wall-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.cookie-settings {
+    cursor: pointer;
+}
+
+.cookie-banner {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 0;
+    display: flex;
+    width: min(700px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    overflow: auto;
+    margin-inline: auto;
+    padding: 20px;
+    border: 1px solid var(--wall-border);
+    border-radius: 14px;
+    background: var(--wall-surface);
+    box-shadow: 0 12px 36px #0007;
+}
+
+.cookie-banner:has(.cookie-close) {
+    padding-top: 44px;
+}
+
+.cookie-banner > div:first-child {
+    flex: 1 1 220px;
+}
+
+.cookie-banner h2 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cookie-banner p {
+    margin-top: 4px;
+    color: var(--wall-muted);
+    font-size: 14px;
+}
+
+.cookie-banner p a,
+.information-page a,
+.download-licence a {
+    color: var(--wall-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.information-page {
+    width: min(100%, 720px);
+    margin-inline: auto;
+    padding-block: clamp(40px, 7vw, 88px);
+    color: var(--wall-muted);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.information-page h1 {
+    margin-bottom: 18px;
+    color: var(--wall-text);
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+}
+
+.information-page section {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--wall-border);
+}
+
+.information-page h2 {
+    margin-bottom: 8px;
+    color: var(--wall-text);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.information-page p + p,
+.information-page dt {
+    margin-top: 12px;
+}
+
+.information-page dt,
+.information-page strong {
+    color: var(--wall-text);
+    font-weight: 600;
+}
+
+.download-licence {
+    font-size: 14px;
+}
+
+.cookie-actions {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.cookie-actions button {
+    min-height: 44px;
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    border: 1px solid #5a4886;
+    border-radius: 8px;
+    background: #29213c;
+    color: #e2d7ff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cookie-actions button:hover {
+    background: #3c2d58;
+}
+
+.cookie-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    color: var(--wall-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cookie-close:hover {
+    color: var(--wall-text);
+    background: var(--wall-border);
 }
 
 .site-header {

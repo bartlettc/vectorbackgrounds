@@ -114,6 +114,9 @@ function WallpaperDetails({
                                 Download {selected.url.split('.').at(-1)?.toUpperCase()}{' '}
                                 <Icon name="download" size={18} />
                             </a>
+                            <p className="download-licence">
+                                <Link href="/licence">Wallpaper licence</Link>
+                            </p>
                         </>
                     ) : (
                         <p>This wallpaper currently has no downloadable sizes.</p>
