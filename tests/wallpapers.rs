@@ -1,6 +1,84 @@
+use std::io::Cursor;
+
 use app::models::Wallpaper;
 use laravel::model::create;
+use laravel::storage;
 use laravel::testing::prelude::*;
+
+fn app_with_bucket() -> Application {
+    app::testing::configure()
+        .with_envs([("WALLPAPER_DISK", "s3"), ("AWS_BUCKET", "wallpapers-test")])
+        .create()
+}
+
+#[laravel::test(app = app_with_bucket)]
+async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> laravel::Result<()> {
+    let _bucket = storage::fake("s3")?;
+    let disk = storage::disk("s3")?;
+    let mut png = Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(16, 9)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .unwrap();
+    let png = png.into_inner();
+    let filename = format!("bucket-{}.png", laravel::str::random(12));
+    let stem = filename.strip_suffix(".png").unwrap();
+    disk.put(&format!("desktop/1920x1080/{filename}"), png.clone()).await?;
+    disk.put(&format!("mobile/1080x1920/{filename}"), png.clone()).await?;
+    disk.put("desktop/1920x1080/unpublished-bucket.png", png).await?;
+    create!(Wallpaper {
+        image_file: filename.clone(),
+        category: "Nature",
+        palette: "Blue",
+        description: "A forest.",
+    })
+    .await?;
+    create!(Wallpaper {
+        image_file: "unpublished-bucket.png",
+        category: "Nature",
+        palette: "Blue",
+        description: "Hidden.",
+        active: false,
+    })
+    .await?;
+    create!(Wallpaper {
+        image_file: "not-uploaded.png",
+        category: "Nature",
+        palette: "Blue",
+        description: "Pending upload.",
+    })
+    .await?;
+
+    let detail_url = format!("/wallpapers/{stem}");
+    let download_url = format!("/wallpaper-downloads/desktop/1920x1080/{filename}");
+    app.get("/")
+        .await
+        .assert_inertia()
+        .equals("wallpapers.total", 1)
+        .equals("cover.1", format!("{detail_url}/preview/desktop"));
+    app.get("/?device=mobile")
+        .await
+        .assert_inertia()
+        .equals("wallpapers.total", 1);
+    app.get(&detail_url)
+        .await
+        .assert_inertia()
+        .has_count("downloads", 2)
+        .equals("downloads.0.url", &download_url);
+    app.get(format!("{detail_url}/preview/desktop"))
+        .await
+        .assert_ok()
+        .assert_header("content-type", "image/jpeg");
+    app.get(format!("{detail_url}/preview/mobile"))
+        .await
+        .assert_ok()
+        .assert_header("content-type", "image/jpeg");
+    app.get(download_url).await.assert_ok().assert_download(&filename);
+    app.get("/wallpaper-downloads/desktop/1920x1080/unpublished-bucket.png")
+        .await
+        .assert_not_found();
+
+    Ok(())
+}
 
 #[laravel::test]
 async fn the_gallery_keeps_the_same_shuffle_across_pages(app: Application) -> laravel::Result<()> {

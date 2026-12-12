@@ -42,6 +42,12 @@ For later batches, run the deployed app's `wallpapers:import` command with the f
 
 The public gallery shuffles wallpapers on a fresh visit and keeps that order when paging through the results. Imports preserve the `wallpapers.featured` and `wallpapers.featured_priority` fields for future use.
 
+## Wallpaper images in Cloudflare R2
+
+Set `WALLPAPER_DISK=s3` in the app environment to serve images from a private R2 bucket. Use `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_DEFAULT_REGION=auto`, `AWS_USE_PATH_STYLE_ENDPOINT=true`, and the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from a bucket-scoped Object Read only token. Use the S3 endpoint shown in Cloudflare. Leaving `WALLPAPER_DISK` empty serves images from `public/wallpaper`.
+
+Upload image objects under `desktop/<width>x<height>/<filename>` and `mobile/<width>x<height>/<filename>` at the bucket root. The app caches the object list for two minutes, generates JPEG previews on demand, and streams original downloads from the private bucket. The metadata importer continues to read local JSON files.
+
 ## Learning Laravel
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).

@@ -53,8 +53,9 @@ impl WallpaperCard {
 
 pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
     let mut query = Wallpaper::query().filter(Wallpaper::published());
-    if let Some(device) = filters.device {
-        let names = laravel::task::spawn_blocking(move || wallpaper_files::filenames(device)).await??;
+    let bucket = wallpaper_files::bucket_disk().is_some();
+    if let Some(device) = filters.device.or(bucket.then_some(Device::Desktop)) {
+        let names = wallpaper_files::filenames(device).await?;
         query = query.filter(Wallpaper::image_file.is_in(names));
     }
     let categories = query
@@ -90,7 +91,7 @@ pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
         && filters.category.is_none()
         && wallpapers.current_page() == 1
     {
-        hero_cover(wallpapers.items())?
+        hero_cover(wallpapers.items(), bucket).await?
     } else {
         None
     };
@@ -109,13 +110,20 @@ pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
     ))
 }
 
-fn hero_cover(wallpapers: &[Wallpaper]) -> laravel::Result<Option<(WallpaperCard, String)>> {
+async fn hero_cover(wallpapers: &[Wallpaper], bucket: bool) -> laravel::Result<Option<(WallpaperCard, String)>> {
     for wallpaper in wallpapers
         .iter()
         .rev()
         .filter(|wallpaper| !wallpaper.category.eq_ignore_ascii_case("People"))
     {
-        if let Some(download) = wallpaper_files::downloads(&wallpaper.image_file)?
+        if bucket {
+            let card = WallpaperCard::new(wallpaper.clone(), Device::Desktop);
+            let preview = card.preview_url.clone();
+            return Ok(Some((card, preview)));
+        }
+
+        if let Some(download) = wallpaper_files::downloads(&wallpaper.image_file)
+            .await?
             .into_iter()
             .find(|download| download.device == Device::Desktop)
         {
@@ -141,7 +149,7 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
         return Ok(Redirect::to(url).permanent().into_response());
     }
 
-    let downloads = wallpaper_files::downloads(&wallpaper.image_file)?;
+    let downloads = wallpaper_files::downloads(&wallpaper.image_file).await?;
     let description = wallpaper.description.clone();
     let wallpaper = WallpaperCard::new(wallpaper, Device::Desktop);
     head::merge(
