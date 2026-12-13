@@ -8,13 +8,23 @@ COPY resources/ resources/
 COPY public/ public/
 RUN npm run build
 
-FROM rust:1.100.1-bookworm AS backend
+FROM rust:1.100.1-bookworm AS chef
+RUN cargo install cargo-chef --version 0.1.78 --locked
 WORKDIR /app
+
+FROM chef AS planner
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY src/ src/
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS backend
+ARG CARGO_BUILD_JOBS
+COPY --from=planner /app/recipe.json ./
+RUN cargo chef cook --release --locked --recipe-path recipe.json
 
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src/ src/
 COPY database/ database/
-ARG CARGO_BUILD_JOBS=1
 RUN cargo build --release --locked
 
 FROM debian:bookworm-slim
