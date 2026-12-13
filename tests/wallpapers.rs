@@ -54,18 +54,21 @@ async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> larave
         .header("sec-ch-ua-mobile", "?1")
         .await
         .assert_inertia()
-        .equals("filters.device", "mobile")
+        .equals("device", "mobile")
+        .equals("cover.1", format!("{detail_url}/preview/mobile"))
         .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/mobile"));
     app.get("/?device=desktop")
         .header("sec-ch-ua-mobile", "?1")
         .await
         .assert_inertia()
-        .equals("filters.device", "desktop");
-    app.get("/?explore=true")
-        .header("sec-ch-ua-mobile", "?1")
+        .equals("device", "desktop")
+        .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/desktop"));
+    app.get("/")
+        .header("user-agent", "Mozilla/5.0 (iPhone) Mobile/15E148")
         .await
         .assert_inertia()
-        .equals("cover.1", format!("{detail_url}/preview/desktop"));
+        .equals("cover.1", format!("{detail_url}/preview/mobile"))
+        .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/mobile"));
     app.get(&detail_url)
         .header("user-agent", "Mozilla/5.0 (iPhone) Mobile/15E148")
         .await

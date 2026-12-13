@@ -1,5 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { galleryQuery, Icon, Site, WallpaperImage, type Filters, type Wallpaper } from '../../components/wallpapers';
+import {
+    galleryQuery,
+    Icon,
+    Site,
+    WallpaperImage,
+    type Device,
+    type Filters,
+    type Wallpaper,
+} from '../../components/wallpapers';
 
 type PageProps = {
     wallpapers: {
@@ -10,11 +18,13 @@ type PageProps = {
     };
     categories: string[];
     filters: Filters;
+    device: Device;
     cover: [Wallpaper, string] | null;
     shuffle: string;
 };
 
-export default function Index({ wallpapers, categories, filters, cover, shuffle }: PageProps) {
+export default function Index({ wallpapers, categories, filters, cover, shuffle, device }: PageProps) {
+    const portrait = device === 'mobile' ? ' is-portrait' : '';
     const heading = filters.q
         ? `Search results for “${filters.q}”`
         : filters.category
@@ -32,7 +42,7 @@ export default function Index({ wallpapers, categories, filters, cover, shuffle 
         <Site filters={filters}>
             <main id="main-content" className="site-container">
                 {cover && (
-                    <section className="gallery-hero" aria-labelledby="hero-heading">
+                    <section className={`gallery-hero${portrait}`} aria-labelledby="hero-heading">
                         <img className="hero-art" src={cover[1]} alt="" fetchPriority="high" />
                         <div className="hero-copy">
                             <h1 id="hero-heading">
@@ -81,7 +91,7 @@ export default function Index({ wallpapers, categories, filters, cover, shuffle 
                     </nav>
 
                     {wallpapers.data.length ? (
-                        <div className={`wallpaper-grid${filters.device === 'mobile' ? ' is-portrait' : ''}`}>
+                        <div className={`wallpaper-grid${portrait}`}>
                             {wallpapers.data.map((wallpaper, index) => (
                                 <article className="wallpaper-card" key={wallpaper.id}>
                                     <Link href={`${wallpaper.url}${currentQuery}`} className="card-link">

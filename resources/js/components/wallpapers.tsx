@@ -7,7 +7,6 @@ export type Filters = {
     q: string | null;
     category: string | null;
     device: Device | null;
-    explore: boolean;
 };
 
 export type Wallpaper = {
@@ -55,7 +54,6 @@ export function galleryQuery(filters: Partial<Filters>, page = 1, shuffle?: stri
     if (filters.q) query.set('q', filters.q);
     if (filters.category) query.set('category', filters.category);
     if (filters.device) query.set('device', filters.device);
-    else if (filters.explore) query.set('explore', 'true');
     if (page > 1) query.set('page', String(page));
     if (shuffle) query.set('shuffle', shuffle);
     const parameters = query.toString();
@@ -82,7 +80,7 @@ export function Site({ children, filters }: { children: ReactNode; filters?: Fil
                         </span>
                     </Link>
                     <nav className="site-navigation" aria-label="Main navigation">
-                        <Link href="/?explore=true" aria-current={filters && !device ? 'page' : undefined}>
+                        <Link href="/" aria-current={filters && !device ? 'page' : undefined}>
                             Explore
                         </Link>
                         <Link href="/?device=desktop" aria-current={device === 'desktop' ? 'page' : undefined}>
@@ -100,7 +98,6 @@ export function Site({ children, filters }: { children: ReactNode; filters?: Fil
                         role="search"
                     >
                         {device && <input type="hidden" name="device" value={device} />}
-                        {!device && filters?.explore && <input type="hidden" name="explore" value="true" />}
                         <input
                             type="search"
                             name="q"

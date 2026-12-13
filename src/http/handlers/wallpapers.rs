@@ -15,8 +15,6 @@ pub struct Filters {
     #[validate(max_length(255))]
     category: Option<String>,
     device: Option<Device>,
-    #[default]
-    explore: bool,
     #[serde(skip_serializing)]
     #[validate(max_length(48))]
     shuffle: Option<String>,
@@ -64,13 +62,13 @@ fn prefers_mobile(request: &Request) -> bool {
     }
 }
 
-pub async fn index(Query(mut filters): Query<Filters>, request: Request) -> laravel::Result<Page> {
-    if filters.device.is_none() && !filters.explore && prefers_mobile(&request) {
-        filters.device = Some(Device::Mobile);
-    }
+pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel::Result<Page> {
+    let device = filters
+        .device
+        .or_else(|| prefers_mobile(&request).then_some(Device::Mobile));
     let mut query = Wallpaper::query().filter(Wallpaper::published());
     let bucket = wallpaper_files::bucket_disk().is_some();
-    if let Some(device) = filters.device.or(bucket.then_some(Device::Desktop)) {
+    if let Some(device) = device.or(bucket.then_some(Device::Desktop)) {
         let names = wallpaper_files::filenames(device).await?;
         query = query.filter(Wallpaper::image_file.is_in(names));
     }
@@ -96,7 +94,7 @@ pub async fn index(Query(mut filters): Query<Filters>, request: Request) -> lara
     }
 
     let shuffle = filters.shuffle.clone().unwrap_or_else(|| laravel::str::random(24));
-    let device = filters.device.unwrap_or(Device::Desktop);
+    let device = device.unwrap_or(Device::Desktop);
     let wallpapers = query
         .order_by(db::raw!("MD5(CONCAT({shuffle}, ':', id))").asc())
         .order_by(Wallpaper::id.asc())
@@ -107,7 +105,7 @@ pub async fn index(Query(mut filters): Query<Filters>, request: Request) -> lara
         && filters.category.is_none()
         && wallpapers.current_page() == 1
     {
-        hero_cover(wallpapers.items(), bucket).await?
+        hero_cover(wallpapers.items(), bucket, device).await?
     } else {
         None
     };
@@ -122,18 +120,22 @@ pub async fn index(Query(mut filters): Query<Filters>, request: Request) -> lara
 
     Ok(inertia::render(
         "Wallpapers/Index",
-        props! { wallpapers, categories, filters, cover, shuffle },
+        props! { wallpapers, categories, filters, cover, shuffle, device },
     ))
 }
 
-async fn hero_cover(wallpapers: &[Wallpaper], bucket: bool) -> laravel::Result<Option<(WallpaperCard, String)>> {
+async fn hero_cover(
+    wallpapers: &[Wallpaper],
+    bucket: bool,
+    device: Device,
+) -> laravel::Result<Option<(WallpaperCard, String)>> {
     for wallpaper in wallpapers
         .iter()
         .rev()
         .filter(|wallpaper| !wallpaper.category.eq_ignore_ascii_case("People"))
     {
         if bucket {
-            let card = WallpaperCard::new(wallpaper.clone(), Device::Desktop);
+            let card = WallpaperCard::new(wallpaper.clone(), device);
             let preview = card.preview_url.clone();
             return Ok(Some((card, preview)));
         }
@@ -141,12 +143,9 @@ async fn hero_cover(wallpapers: &[Wallpaper], bucket: bool) -> laravel::Result<O
         if let Some(download) = wallpaper_files::downloads(&wallpaper.image_file)
             .await?
             .into_iter()
-            .find(|download| download.device == Device::Desktop)
+            .find(|download| download.device == device)
         {
-            return Ok(Some((
-                WallpaperCard::new(wallpaper.clone(), Device::Desktop),
-                download.url,
-            )));
+            return Ok(Some((WallpaperCard::new(wallpaper.clone(), device), download.url)));
         }
     }
 

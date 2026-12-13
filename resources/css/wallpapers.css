@@ -353,6 +353,12 @@
     object-position: 57% 48%;
 }
 
+.gallery-hero.is-portrait .hero-art {
+    width: auto;
+    aspect-ratio: 9 / 16;
+    object-position: center;
+}
+
 .gallery-hero::after {
     background:
         linear-gradient(90deg, #181222 0%, #181222 15%, #181222f5 28%, #181222b5 43%, #18122226 65%, #18122208 100%),
@@ -829,6 +835,12 @@
     .hero-art {
         width: 100%;
         object-position: 57% center;
+    }
+    .gallery-hero.is-portrait {
+        aspect-ratio: 3 / 4;
+    }
+    .gallery-hero.is-portrait .hero-art {
+        width: 100%;
     }
     .gallery-hero::after {
         background:
