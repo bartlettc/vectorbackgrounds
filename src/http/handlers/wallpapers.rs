@@ -15,6 +15,8 @@ pub struct Filters {
     #[validate(max_length(255))]
     category: Option<String>,
     device: Option<Device>,
+    #[default]
+    explore: bool,
     #[serde(skip_serializing)]
     #[validate(max_length(48))]
     shuffle: Option<String>,
@@ -51,7 +53,21 @@ impl WallpaperCard {
     }
 }
 
-pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
+fn prefers_mobile(request: &Request) -> bool {
+    match request.header("sec-ch-ua-mobile") {
+        Some("?1") => true,
+        Some("?0") => false,
+        _ => {
+            let agent = request.header("user-agent").unwrap_or_default().to_ascii_lowercase();
+            agent.contains("mobile") || agent.contains("iphone") || agent.contains("ipod")
+        }
+    }
+}
+
+pub async fn index(Query(mut filters): Query<Filters>, request: Request) -> laravel::Result<Page> {
+    if filters.device.is_none() && !filters.explore && prefers_mobile(&request) {
+        filters.device = Some(Device::Mobile);
+    }
     let mut query = Wallpaper::query().filter(Wallpaper::published());
     let bucket = wallpaper_files::bucket_disk().is_some();
     if let Some(device) = filters.device.or(bucket.then_some(Device::Desktop)) {
@@ -137,7 +153,7 @@ async fn hero_cover(wallpapers: &[Wallpaper], bucket: bool) -> laravel::Result<O
     Ok(None)
 }
 
-pub async fn show(request: Request) -> laravel::Result<Response> {
+pub async fn show(Query(filters): Query<Filters>, request: Request) -> laravel::Result<Response> {
     let identifier = request.route("wallpaper").or_abort(404)?;
     let wallpaper = Wallpaper::find_by_identifier(identifier).await?.or_abort(404)?;
     if identifier != wallpaper.filename_stem() {
@@ -149,9 +165,13 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
         return Ok(Redirect::to(url).permanent().into_response());
     }
 
-    let downloads = wallpaper_files::downloads(&wallpaper.image_file).await?;
+    let mut downloads = wallpaper_files::downloads(&wallpaper.image_file).await?;
+    if filters.device == Some(Device::Mobile) || (filters.device.is_none() && prefers_mobile(&request)) {
+        downloads.sort_by_key(|download| download.device != Device::Mobile);
+    }
+    let device = downloads.first().map_or(Device::Desktop, |download| download.device);
     let description = wallpaper.description.clone();
-    let wallpaper = WallpaperCard::new(wallpaper, Device::Desktop);
+    let wallpaper = WallpaperCard::new(wallpaper, device);
     head::merge(
         Head::new()
             .title(&wallpaper.title)

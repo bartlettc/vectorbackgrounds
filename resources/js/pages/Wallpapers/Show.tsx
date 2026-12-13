@@ -52,10 +52,7 @@ function WallpaperDetails({
     categoryHref: string;
 }) {
     const devices = [...new Set(downloads.map(({ device }) => device))];
-    const initialDevice = new URLSearchParams(usePage().url.split('?', 2)[1]).get('device');
-    const [device, setDevice] = useState<Device | undefined>(
-        initialDevice === 'mobile' && devices.includes('mobile') ? 'mobile' : devices[0],
-    );
+    const [device, setDevice] = useState<Device | undefined>(devices[0]);
     const sizes = downloads.filter((download) => download.device === device);
     const [selectedUrl, setSelectedUrl] = useState('');
     const selected = sizes.find((download) => download.url === selectedUrl) ?? sizes[0];

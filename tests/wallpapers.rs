@@ -51,6 +51,32 @@ async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> larave
     let detail_url = format!("/wallpapers/{stem}");
     let download_url = format!("/wallpaper-downloads/desktop/1920x1080/{filename}");
     app.get("/")
+        .header("sec-ch-ua-mobile", "?1")
+        .await
+        .assert_inertia()
+        .equals("filters.device", "mobile")
+        .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/mobile"));
+    app.get("/?device=desktop")
+        .header("sec-ch-ua-mobile", "?1")
+        .await
+        .assert_inertia()
+        .equals("filters.device", "desktop");
+    app.get("/?explore=true")
+        .header("sec-ch-ua-mobile", "?1")
+        .await
+        .assert_inertia()
+        .equals("cover.1", format!("{detail_url}/preview/desktop"));
+    app.get(&detail_url)
+        .header("user-agent", "Mozilla/5.0 (iPhone) Mobile/15E148")
+        .await
+        .assert_inertia()
+        .equals("downloads.0.device", "mobile");
+    app.get(format!("{detail_url}?device=desktop"))
+        .header("sec-ch-ua-mobile", "?1")
+        .await
+        .assert_inertia()
+        .equals("downloads.0.device", "desktop");
+    app.get("/")
         .await
         .assert_inertia()
         .equals("wallpapers.total", 1)
