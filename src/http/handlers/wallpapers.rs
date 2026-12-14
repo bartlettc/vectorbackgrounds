@@ -95,16 +95,18 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
 
     let shuffle = filters.shuffle.clone().unwrap_or_else(|| laravel::str::random(24));
     let device = device.unwrap_or(Device::Desktop);
+    let homepage = filters.device.is_none() && filters.q.is_none() && filters.category.is_none();
+    let per_page = if homepage || matches!(filters.device, Some(Device::Mobile)) {
+        15
+    } else {
+        18
+    };
     let wallpapers = query
         .order_by(db::raw!("MD5(CONCAT({shuffle}, ':', id))").asc())
         .order_by(Wallpaper::id.asc())
-        .paginate(18)
+        .paginate(per_page)
         .await?;
-    let cover = if filters.device.is_none()
-        && filters.q.is_none()
-        && filters.category.is_none()
-        && wallpapers.current_page() == 1
-    {
+    let cover = if homepage && wallpapers.current_page() == 1 {
         hero_cover(wallpapers.items(), bucket, device).await?
     } else {
         None

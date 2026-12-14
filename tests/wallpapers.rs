@@ -55,6 +55,7 @@ async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> larave
         .await
         .assert_inertia()
         .equals("device", "mobile")
+        .equals("wallpapers.per_page", 15)
         .equals("cover.1", format!("{detail_url}/preview/mobile"))
         .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/mobile"));
     app.get("/?device=desktop")
@@ -62,6 +63,7 @@ async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> larave
         .await
         .assert_inertia()
         .equals("device", "desktop")
+        .equals("wallpapers.per_page", 18)
         .equals("wallpapers.data.0.preview_url", format!("{detail_url}/preview/desktop"));
     app.get("/")
         .header("user-agent", "Mozilla/5.0 (iPhone) Mobile/15E148")
@@ -87,6 +89,7 @@ async fn the_gallery_reads_private_bucket_wallpapers(app: Application) -> larave
     app.get("/?device=mobile")
         .await
         .assert_inertia()
+        .equals("wallpapers.per_page", 15)
         .equals("wallpapers.total", 1);
     app.get(&detail_url)
         .await
@@ -130,6 +133,8 @@ async fn the_gallery_keeps_the_same_shuffle_across_pages(app: Application) -> la
     let second = app.get(format!("/?page=2&shuffle={shuffle}")).await.assert_inertia();
     let fresh = app.get("/").await.assert_inertia();
 
+    first.has_count("wallpapers.data", 15);
+    second.has_count("wallpapers.data", 5);
     assert_eq!(first.prop("wallpapers.data"), first_again.prop("wallpapers.data"));
     assert_ne!(first.prop("shuffle"), fresh.prop("shuffle"));
     let ids: std::collections::BTreeSet<_> = [&first, &second]
