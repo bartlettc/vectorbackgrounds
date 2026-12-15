@@ -7,7 +7,7 @@ export default function Privacy() {
                 <article className="information-page">
                     <h1>Privacy &amp; cookies</h1>
                     <p>
-                        This notice explains how Vector Backgrounds handles information when you browse the gallery,
+                        This notice explains how Background Rocks handles information when you browse the gallery,
                         download a wallpaper, or get in touch. For privacy questions or requests, email{' '}
                         <a href="mailto:contact@vectorbackgrounds.com">contact@vectorbackgrounds.com</a>.
                     </p>

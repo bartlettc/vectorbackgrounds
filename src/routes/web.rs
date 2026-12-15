@@ -11,7 +11,7 @@ pub fn routes(route: &mut Router) {
         head::merge(
             Head::new()
                 .title("Privacy & Cookies")
-                .description("How Vector Backgrounds handles personal data and how you can manage analytics cookies."),
+                .description("How Background Rocks handles personal data and how you can manage analytics cookies."),
         );
         inertia::render("Privacy", ())
     });
@@ -19,7 +19,7 @@ pub fn routes(route: &mut Router) {
         head::merge(
             Head::new()
                 .title("Wallpaper Licence")
-                .description("How you can use Vector Backgrounds wallpapers under CC0 1.0 Universal."),
+                .description("How you can use Background Rocks wallpapers under CC0 1.0 Universal."),
         );
         inertia::render("Licence", ())
     });

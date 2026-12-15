@@ -19,7 +19,6 @@ export type Wallpaper = {
 };
 
 const iconPaths = {
-    logo: 'M2.5 17 8.5 7l4 6 2.5-3.5 6.5 7.5H2.5Zm11-11h.01',
     search: 'm16 16 4 4M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
     desktop: 'M3 4h18v13H3zM8 21h8m-4-4v4',
     mobile: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 14.5h.01',
@@ -71,12 +70,10 @@ export function Site({ children, filters }: { children: ReactNode; filters?: Fil
             </a>
             <header className="site-header">
                 <div className="site-container header-inner">
-                    <Link href="/" className="wordmark" aria-label="Vector Backgrounds home">
-                        <span className="brand-icon">
-                            <Icon name="logo" size={23} />
-                        </span>
+                    <Link href="/" className="wordmark" aria-label="Background Rocks home">
+                        <img className="brand-icon" src="/background-rocks.svg" width={36} height={36} alt="" />
                         <span>
-                            Vector <span className="brand-secondary">Backgrounds</span>
+                            Background <span className="brand-secondary">Rocks</span>
                         </span>
                     </Link>
                     <nav className="site-navigation" aria-label="Main navigation">

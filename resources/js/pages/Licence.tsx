@@ -7,7 +7,7 @@ export default function Licence() {
                 <article className="information-page">
                     <h1>Wallpaper licence</h1>
                     <p>
-                        Vector Backgrounds dedicates the copyright and related rights it holds in its downloadable
+                        Background Rocks dedicates the copyright and related rights it holds in its downloadable
                         wallpapers to the public domain under{' '}
                         <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">
                             CC0 1.0 Universal
@@ -24,7 +24,7 @@ export default function Licence() {
                     <section>
                         <h2>Rights covered</h2>
                         <p>
-                            The dedication applies to the downloadable wallpaper images. The Vector Backgrounds name and
+                            The dedication applies to the downloadable wallpaper images. The Background Rocks name and
                             logo, third-party rights, and any privacy or publicity rights may require separate
                             permission.
                         </p>

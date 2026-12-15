@@ -50,7 +50,7 @@ export default function Index({ wallpapers, categories, filters, cover, shuffle,
                                 <br /> your <em>screen.</em>
                             </h1>
                             <p>
-                                Discover high-resolution wallpapers
+                                Download free high-resolution wallpapers
                                 <br className="hero-break" /> for your desktop and phone.
                             </p>
                             <a href="#wallpapers" className="primary-button">

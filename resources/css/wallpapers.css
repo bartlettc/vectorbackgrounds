@@ -243,14 +243,7 @@
 }
 
 .brand-icon {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    place-items: center;
-    border: 1px solid #5a4886;
-    border-radius: 10px;
-    background: #29213c;
-    color: var(--wall-accent);
+    flex: none;
 }
 
 .brand-secondary {

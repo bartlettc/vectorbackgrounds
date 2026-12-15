@@ -67,7 +67,7 @@ export function CookieConsent({ measurementId, tagManagerId }: { measurementId: 
                     <div>
                         <h2 id="cookie-heading">Analytics cookies</h2>
                         <p>
-                            We use Google Analytics cookies to understand how people use Vector Backgrounds.{' '}
+                            We use Google Analytics cookies to understand how people use Background Rocks.{' '}
                             <Link href="/privacy">Privacy &amp; cookies</Link>
                         </p>
                     </div>

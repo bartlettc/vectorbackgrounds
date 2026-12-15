@@ -116,7 +116,7 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
     let title = match filters.device {
         Some(Device::Desktop) => "Desktop Wallpapers",
         Some(Device::Mobile) => "Mobile Wallpapers",
-        None => "Wallpapers for Desktop and Mobile",
+        None => "Free Wallpapers for Desktop and Mobile",
     };
     head::merge(Head::new().title(title));
 

@@ -15,8 +15,8 @@ pub fn configure() -> ApplicationBuilder {
         .with_head(|head, _| {
             head.defaults(
                 Head::new()
-                    .title_template("%s · Vector Backgrounds")
-                    .description("Browse and download high-resolution wallpapers for desktop and mobile."),
+                    .title_template("%s · Background Rocks")
+                    .description("Browse and download free high-resolution wallpapers for desktop and mobile."),
             );
         })
         .with_auth(|auth, _| {
