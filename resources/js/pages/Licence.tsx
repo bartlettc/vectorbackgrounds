@@ -30,7 +30,7 @@ export default function Licence() {
                         </p>
                         <p>
                             For licensing questions or to report a rights issue, email{' '}
-                            <a href="mailto:contact@vectorbackgrounds.com">contact@vectorbackgrounds.com</a>.
+                            <a href="mailto:contact@background.rocks">contact@background.rocks</a>.
                         </p>
                     </section>
                 </article>

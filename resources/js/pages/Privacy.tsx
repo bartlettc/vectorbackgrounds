@@ -9,7 +9,7 @@ export default function Privacy() {
                     <p>
                         This notice explains how Background Rocks handles information when you browse the gallery,
                         download a wallpaper, or get in touch. For privacy questions or requests, email{' '}
-                        <a href="mailto:contact@vectorbackgrounds.com">contact@vectorbackgrounds.com</a>.
+                        <a href="mailto:contact@background.rocks">contact@background.rocks</a>.
                     </p>
                     <section>
                         <h2>Running the site</h2>
