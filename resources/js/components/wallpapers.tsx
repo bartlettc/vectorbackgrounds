@@ -71,7 +71,7 @@ export function Site({ children, filters }: { children: ReactNode; filters?: Fil
             <header className="site-header">
                 <div className="site-container header-inner">
                     <Link href="/" className="wordmark" aria-label="Background Rocks home">
-                        <img className="brand-icon" src="/background-rocks.svg" width={36} height={36} alt="" />
+                        <img className="brand-icon" src="/background-rocks.svg?v=2" width={36} height={36} alt="" />
                         <span>
                             Background <span className="brand-secondary">Rocks</span>
                         </span>
