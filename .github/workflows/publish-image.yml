@@ -14,7 +14,7 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    IMAGE: ghcr.io/bartlettc/vectorbackgrounds:latest
+    IMAGE: ghcr.io/bartlettc/backgrounds:latest
 
 jobs:
     publish:
